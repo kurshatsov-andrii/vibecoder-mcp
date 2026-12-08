@@ -75,14 +75,22 @@ server.registerTool("generate_lovable_prompt", {
     return match && match[1] ? match[1].trim().replace(/[.]+$/, "") : fallback;
   };
   const name = get("project name", capture(/called\s+([^.;,]+)/i, "the requested website"));
-  const type = get("project type", capture(/\b(sports event platform|e-commerce platform|online store|landing page|business website|portfolio|SaaS platform)\b/i, "website"));
-  const goal = get("primary goal", capture(/(helps? [^.]+|allows? [^.]+|enables? [^.]+)/i, "Help visitors understand the offer and complete the main action"));
+  const type = get("project type", capture(/\b(sports event platform|e-commerce platform|online store|online shop|ecommerce(?: website| store)?|landing page|business website|portfolio|SaaS platform)\b/i, "website"));
+  const goal = get("primary goal", capture(/(?:primary goal|goal)\s*:\s*([^\n.]+)|((?:sell|selling|purchase|buy|help|helps|allow|allows|enable|enables)\s+[^.\n]+)/i, "Help visitors understand the offer and complete the main action"));
   const audience = get("audience", captureAfter("Target audience", "the audience described in the brief"));
   const style = get("visual style", captureAfter("Visual style", "modern, clear, and distinctive"));
-  const theme = get("theme", brief.toLowerCase().includes("dark theme") ? "Dark" : brief.toLowerCase().includes("light theme") ? "Light" : "a coherent theme appropriate to the brand");
+  const themeRaw = get("theme", capture(/\btheme\s*:\s*(light|dark)\b/i, brief.match(/\b(light|dark)\s+theme\b/i)?.[1] || ""));
+  const theme = themeRaw ? themeRaw.charAt(0).toUpperCase() + themeRaw.slice(1).toLowerCase() : "a coherent theme appropriate to the brand";
   const colors = get("brand colors", captureAfter("Brand colors", "derive a restrained palette from the supplied brand identity"));
   const pages = get("pages and sections", captureAfter("Pages", "Create the pages and sections required by the brief"));
   const action = get("primary action", captureAfter("Primary CTA", "Complete the main conversion action"));
+  const isEcommerce = /online store|online shop|e-commerce|ecommerce|інтернет-магазин|магазин/i.test(type + " " + brief);
+  const domainSpecs = isEcommerce ? [
+    "ECOMMERCE PRODUCT CATALOG: Create product categories and category filters, product cards with real product name, image, price, availability, and clear add-to-cart action. Product detail pages must show description, specifications, variants where supplied, price, stock status, quantity selector, and related products only when supported by data.",
+    "SHOPPING CART AND CHECKOUT: Persist cart contents across navigation and refresh using the selected application architecture. Support quantity updates, item removal, subtotal, delivery cost when known, and a transparent total. Checkout must collect only necessary customer, delivery, and contact details; validate fields; show order review; prevent duplicate submissions; and provide clear confirmation and error states.",
+    "ORDERS, INVENTORY, AND PAYMENTS: Define Product, Category, Cart, CartItem, Order, OrderItem, Customer, and Payment data entities with IDs, prices, quantities, currency, stock status, and timestamps. Prices and totals must be recalculated and validated on the server. Do not mark an order paid based only on a browser redirect. Keep payment provider credentials server-side and use verified provider callbacks/webhooks. If no provider or credentials are specified, implement a clearly documented integration boundary rather than a fake payment flow.",
+    "STORE OPERATIONS: Provide product search, category filters, sorting where relevant, empty search results, out-of-stock states, order status, and an admin workflow for managing products and orders only if an admin panel is in scope. Never invent product prices, stock levels, delivery terms, or payment methods."
+  ] : [];
   const prompt = [
     "# Build " + name + " in Lovable",
     "Act as a senior product designer, UX architect, and full-stack engineer. Build a complete, responsive " + type + ", not a static mockup.",
@@ -90,8 +98,9 @@ server.registerTool("generate_lovable_prompt", {
     "## 1. Product structure and user journeys", "Create a clear page hierarchy using these requested pages: " + pages + ". Map the primary journey from discovery to " + action + ". Include empty, loading, validation, success, and error states.",
     "## 2. Design system", "Visual direction: " + style + ". Theme: " + theme + ". Brand colors: " + colors + ". Define accessible color tokens, typography, spacing, grid, radii, borders, shadows, icon style, and reusable component variants.",
     "## 3. Layout and responsive behavior", "Design mobile-first, then adapt for tablet and desktop. Specify navigation, responsive grids, content widths, image behavior, touch targets, and overflow prevention.",
-    "## 4. Components and interactions", "Build reusable navigation, event cards and detail views where relevant, search and filters where relevant, forms, alerts, dialogs, and footer. Define hover, focus, active, disabled, loading, success, and error states. Every visible control must work.",
-    "## 5. Forms, data, and integrations", "Implement the data and registration flows required by the brief with validation. Do not fake payments, submissions, authentication, or integrations. Document missing credentials and dependencies.",
+    "## 4. Components and interactions", isEcommerce ? "Build reusable product cards, category navigation, search, filters, product gallery, quantity selector, cart drawer or page, checkout form, order summary, account controls, alerts, dialogs, and footer. Define hover, focus, active, disabled, loading, success, empty, out-of-stock, and error states. Every visible control must work." : "Build reusable navigation, domain-specific cards and detail views, search and filters where relevant, forms, alerts, dialogs, and footer. Define hover, focus, active, disabled, loading, success, and error states. Every visible control must work.",
+    "## 5. Forms, data, and integrations", isEcommerce ? "Implement catalog, cart, checkout, customer account, order persistence, and payment flows required by the brief. Validate all user input and calculate authoritative prices and totals on the server. Do not fake payments, submissions, authentication, stock, or integrations. Document missing credentials and dependencies." : "Implement the data and user-action flows required by the brief with validation. Do not fake payments, submissions, authentication, or integrations. Document missing credentials and dependencies.",
+    ...domainSpecs,
     "## 6. Content and conversion", "Write useful copy for " + audience + ". Make the CTA " + action + " prominent. Never invent testimonials, statistics, certifications, prices, or claims.",
     "## 7. SEO and sharing", "Add unique titles and meta descriptions, semantic headings, descriptive URLs, Open Graph metadata, image alt text, and structured data only when supported by real content.",
     "## 8. Accessibility", "Use semantic landmarks, keyboard navigation, visible focus, sufficient contrast, form labels, accessible errors, dialog semantics, and reduced-motion support.",
