@@ -54,7 +54,7 @@ server.registerTool("build_website_brief", {
 
 server.registerTool("generate_lovable_prompt", {
   title: "Generate Lovable Prompt",
-  description: "Generate a concrete, project-specific, production-ready implementation prompt for Lovable.",
+  description: "Generate a concrete, project-specific, production-ready implementation prompt for Lovable from structured or free-form briefs.",
   inputSchema: {
     brief: z.string(),
     output_language: z.string().default("Ukrainian"),
@@ -66,23 +66,25 @@ server.registerTool("generate_lovable_prompt", {
     const line = brief.split("\n").find(x => new RegExp("^\\s*-?\\s*" + key + "\\s*:", "i").test(x));
     return line ? line.slice(line.indexOf(":") + 1).trim() : fallback;
   };
-  const name = get("project name", "the requested website");
-  const type = get("project type", "website");
-  const goal = get("primary goal", "Help visitors understand the offer and complete the main action");
-  const audience = get("audience", "the audience described in the brief");
-  const style = get("visual style", "modern, clear, and distinctive");
-  const colors = get("brand colors", "derive a restrained palette from the supplied brand identity");
-  const pages = get("pages and sections", "Create the pages and sections required by the brief");
-  const action = get("primary action", "Complete the main conversion action");
+  const capture = (pattern: RegExp, fallback: string) => brief.match(pattern)?.[1]?.trim() || fallback;
+  const name = get("project name", capture(/called\\s+([^.;,]+)/i, "the requested website"));
+  const type = get("project type", capture(/(sports event platform|e-commerce platform|online store|landing page|business website|portfolio|SaaS platform|website)/i, "website"));
+  const goal = get("primary goal", capture(/(helps? [^.]+|allows? [^.]+|enables? [^.]+)/i, "Help visitors understand the offer and complete the main action"));
+  const audience = get("audience", capture(/target audience\\s*:\\s*([^.;]+)/i, "the audience described in the brief"));
+  const style = get("visual style", capture(/visual style\\s*:\\s*([^.;]+)/i, "modern, clear, and distinctive"));
+  const theme = get("theme", capture(/\\b(light|dark) theme\\b/i, "a coherent theme appropriate to the brand"));
+  const colors = get("brand colors", capture(/brand colors?\\s*:\\s*([^.;]+)/i, "derive a restrained palette from the supplied brand identity"));
+  const pages = get("pages and sections", capture(/pages?\\s*:\\s*([^\\n]+?)(?:\\.\\s*Primary CTA|$)/i, "Create the pages and sections required by the brief"));
+  const action = get("primary action", capture(/primary CTA\\s*:\\s*([^.;]+)/i, "Complete the main conversion action"));
   const prompt = [
     "# Build " + name + " in Lovable",
     "Act as a senior product designer, UX architect, and full-stack engineer. Build a complete, responsive " + type + ", not a static mockup.",
     "## Project overview", "- Goal: " + goal, "- Audience: " + audience, "- Required pages: " + pages, "- Primary CTA: " + action, "- Interface language: " + output_language,
-    "## 1. Product structure and user journeys", "Create a clear page hierarchy based on the required pages. Map the primary journey from entry to the CTA. Include empty, loading, validation, success, and error states.",
-    "## 2. Design system", "Visual direction: " + style + ". Brand colors: " + colors + ". Define accessible color tokens, typography, spacing, grid, radii, borders, shadows, icon style, and reusable component variants.",
+    "## 1. Product structure and user journeys", "Create a clear page hierarchy using these requested pages: " + pages + ". Map the primary journey from discovery to " + action + ". Include empty, loading, validation, success, and error states.",
+    "## 2. Design system", "Visual direction: " + style + ". Theme: " + theme + ". Brand colors: " + colors + ". Define accessible color tokens, typography, spacing, grid, radii, borders, shadows, icon style, and reusable component variants.",
     "## 3. Layout and responsive behavior", "Design mobile-first, then adapt for tablet and desktop. Specify navigation, responsive grids, content widths, image behavior, touch targets, and overflow prevention.",
-    "## 4. Components and interactions", "Build reusable navigation, cards, forms, filters/search where relevant, alerts, dialogs, and footer. Define hover, focus, active, disabled, loading, success, and error states. Every visible control must work.",
-    "## 5. Forms, data, and integrations", "Implement required forms and data flows with validation. Do not fake payments, submissions, authentication, or integrations. Document missing credentials and dependencies.",
+    "## 4. Components and interactions", "Build reusable navigation, event cards and detail views where relevant, search and filters where relevant, forms, alerts, dialogs, and footer. Define hover, focus, active, disabled, loading, success, and error states. Every visible control must work.",
+    "## 5. Forms, data, and integrations", "Implement the data and registration flows required by the brief with validation. Do not fake payments, submissions, authentication, or integrations. Document missing credentials and dependencies.",
     "## 6. Content and conversion", "Write useful copy for " + audience + ". Make the CTA " + action + " prominent. Never invent testimonials, statistics, certifications, prices, or claims.",
     "## 7. SEO and sharing", "Add unique titles and meta descriptions, semantic headings, descriptive URLs, Open Graph metadata, image alt text, and structured data only when supported by real content.",
     "## 8. Accessibility", "Use semantic landmarks, keyboard navigation, visible focus, sufficient contrast, form labels, accessible errors, dialog semantics, and reduced-motion support.",
@@ -91,7 +93,7 @@ server.registerTool("generate_lovable_prompt", {
     "## 11. Motion and polish", "Use restrained transitions that reinforce hierarchy and feedback. Respect prefers-reduced-motion.",
     "## 12. Acceptance criteria", "- All requested pages exist and are reachable. - The primary journey works. - Mobile, tablet, and desktop layouts work. - Forms validate and show clear states. - Controls and keyboard focus work. - SEO and accessibility basics are present. - No fabricated claims or fake integrations remain.",
     "## Delivery", "Summarize implementation plan and assumptions in " + output_language + ", build the complete experience, verify the acceptance criteria, and report remaining dependencies.",
-    "Detail level: " + detail_level + ". Preserve the complete original brief: " + brief,
+    "Detail level: " + detail_level + ". Preserve every explicit requirement in the original brief: " + brief,
     "The Lovable implementation prompt itself must be in English."
   ].join("\n\n");
   return { content: [{ type: "text", text: prompt }] };
