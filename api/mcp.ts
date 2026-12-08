@@ -68,18 +68,18 @@ server.registerTool("generate_lovable_prompt", {
   };
   const captureAfter = (label: string, fallback: string) => {
     const match = brief.match(new RegExp(label + "\\s*:\\s*([^\\n]+)", "i"));
-    return match && match[1] ? match[1].split(/\\.\\s+/)[0].trim().replace(/[.]+$/, "") : fallback;
+    return match && match[1] ? match[1].split(/\.\s+/)[0].trim().replace(/[.]+$/, "") : fallback;
   };
   const capture = (pattern: RegExp, fallback: string) => {
     const match = brief.match(pattern);
     return match && match[1] ? match[1].trim().replace(/[.]+$/, "") : fallback;
   };
-  const name = get("project name", capture(/called\\s+([^.;,]+)/i, "the requested website"));
-  const type = get("project type", capture(/\\b(sports event platform|e-commerce platform|online store|landing page|business website|portfolio|SaaS platform)\\b/i, "website"));
+  const name = get("project name", capture(/called\s+([^.;,]+)/i, "the requested website"));
+  const type = get("project type", capture(/\b(sports event platform|e-commerce platform|online store|landing page|business website|portfolio|SaaS platform)\b/i, "website"));
   const goal = get("primary goal", capture(/(helps? [^.]+|allows? [^.]+|enables? [^.]+)/i, "Help visitors understand the offer and complete the main action"));
   const audience = get("audience", captureAfter("Target audience", "the audience described in the brief"));
   const style = get("visual style", captureAfter("Visual style", "modern, clear, and distinctive"));
-  const theme = get("theme", capture(/\\b(light|dark)\\s+theme\\b/i, "a coherent theme appropriate to the brand"));
+  const theme = get("theme", capture(/\b(light|dark)\\s+theme\b/i, "a coherent theme appropriate to the brand"));
   const colors = get("brand colors", captureAfter("Brand colors", "derive a restrained palette from the supplied brand identity"));
   const pages = get("pages and sections", captureAfter("Pages", "Create the pages and sections required by the brief"));
   const action = get("primary action", captureAfter("Primary CTA", "Complete the main conversion action"));
