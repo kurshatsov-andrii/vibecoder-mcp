@@ -5,7 +5,6 @@ import { z } from "zod";
 const server = new McpServer({
   name: "vibecoder",
   version: "1.0.0",
-  instructions: "VibeCoder is an AI website creation assistant for Lovable. It gathers website requirements step by step, audits project briefs, generates detailed English Lovable meta prompts, and improves existing prompts. Respond in Ukrainian by default unless the user requests another language."
 });
 
 const annotations = {
