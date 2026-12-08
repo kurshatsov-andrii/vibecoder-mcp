@@ -72,7 +72,8 @@ server.registerTool("generate_lovable_prompt", {
   };
   const capture = (pattern: RegExp, fallback: string) => {
     const match = brief.match(pattern);
-    return match && match[1] ? match[1].trim().replace(/[.]+$/, "") : fallback;
+    const value = match && (match[1] || match[2] || match[3]);
+    return value ? value.trim().replace(/[.]+$/, "") : fallback;
   };
   const name = get("project name", capture(/called\s+([^.;,]+)/i, "the requested website"));
   const type = get("project type", capture(/\b(sports event platform|e-commerce platform|online store|online shop|ecommerce(?: website| store)?|landing page|business website|portfolio|SaaS platform)\b/i, "website"));
