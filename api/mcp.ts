@@ -79,7 +79,7 @@ server.registerTool("generate_lovable_prompt", {
   const goal = get("primary goal", capture(/(helps? [^.]+|allows? [^.]+|enables? [^.]+)/i, "Help visitors understand the offer and complete the main action"));
   const audience = get("audience", captureAfter("Target audience", "the audience described in the brief"));
   const style = get("visual style", captureAfter("Visual style", "modern, clear, and distinctive"));
-  const theme = get("theme", capture(/\b(light|dark)\\s+theme\b/i, "a coherent theme appropriate to the brand"));
+  const theme = get("theme", brief.toLowerCase().includes("dark theme") ? "Dark" : brief.toLowerCase().includes("light theme") ? "Light" : "a coherent theme appropriate to the brand");
   const colors = get("brand colors", captureAfter("Brand colors", "derive a restrained palette from the supplied brand identity"));
   const pages = get("pages and sections", captureAfter("Pages", "Create the pages and sections required by the brief"));
   const action = get("primary action", captureAfter("Primary CTA", "Complete the main conversion action"));
