@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "vibecoder",
+  "version": "1.0.0",
+  "description": "VibeCoder — AI Website Creator for Lovable",
+  "interface": {
+    "displayName": "VibeCoder",
+    "shortDescription": "AI Website Creator for Lovable",
+    "longDescription": "Створюй професійні сайти через Lovable разом із VibeCoder. Асистент допомагає зібрати вимоги, продумати структуру, UI/UX, mobile-first дизайн, SEO, інтеграції та конверсії, перевірити технічне завдання й підготувати детальний англомовний Meta Prompt для Lovable.",
+    "developerName": "Andrii Kurshatsov",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive"
+    ],
+    "defaultPrompt": [
+      "Допоможи створити сайт для мого бізнесу в Lovable.",
+      "Підготуй професійний Meta Prompt для Lovable.",
+      "Перевір моє технічне завдання для сайту."
+    ]
+  },
+  "author": "Andrii Kurshatsov",
+  "license": "UNLICENSED"
+}
