@@ -130,32 +130,38 @@ server.registerTool("audit_website_requirements", {
 });
 server.registerTool("improve_lovable_prompt", {
   title: "Improve Lovable Prompt",
-  description: "Return a rewritten, implementation-ready Lovable prompt rather than instructions to rewrite it.",
+  description: "Produce a specific, ready-to-paste Lovable prompt that translates the original requirements and requested changes into concrete implementation tasks.",
   inputSchema: { current_prompt: z.string(), desired_change: z.string().optional(), preserve: z.string().optional() },
   annotations
 }, async ({ current_prompt, desired_change, preserve }) => {
+  const changes = desired_change || "Improve clarity, completeness, UX, and implementation precision without expanding product scope.";
+  const protectedDetails = preserve || "Preserve every stated business requirement, brand fact, content item, and functional constraint.";
   const improved = [
-    "# Improved Lovable implementation prompt",
-    "Build the product below as a complete, responsive, working experience in Lovable. Treat the original prompt as the product brief.",
-    "## Original requirements\n" + current_prompt,
-    "## Requested improvements\n" + (desired_change || "Improve clarity, completeness, UX, and implementation precision without changing product scope."),
-    "## Details to preserve\n" + (preserve || "All stated business requirements, brand facts, content, and functional constraints."),
-    "## Product definition and information architecture",
-    "Extract the product purpose, target users, pages, and primary action from the original requirements. Create a clear page hierarchy and map the main journey. State assumptions when details are missing.",
-    "## Design system",
-    "Define visual direction, color tokens, typography, spacing, grid, component shapes, buttons, cards, and form styles. Preserve supplied brand guidance.",
-    "## Components and behavior",
-    "Specify reusable navigation, page sections, cards, search and filters where requested, forms, dialogs, notifications, and footer. Define loading, empty, validation, disabled, success, and error states. Every visible control must work.",
-    "## Mobile-first responsive UX",
-    "Design narrow screens first, then tablet and desktop. Specify navigation collapse, grid changes, readable typography, touch targets, and overflow prevention.",
-    "## Content, SEO, and accessibility",
-    "Use specific copy without fabricated claims. Add semantic headings, page titles, meta descriptions, descriptive links, alt text, keyboard support, visible focus, labels, and accessible errors.",
-    "## Data, integrations, and security",
-    "Implement only requested or necessary integrations. Identify credentials and services. Never expose secrets or pretend unavailable integrations work.",
-    "## Performance and acceptance criteria",
-    "Optimize media and loading. Ensure original requirements and protected details remain, requested changes are implemented, the main journey works, layouts are responsive, forms have validation and clear states, and SEO/accessibility basics are covered.",
+    "# Lovable build specification",
+    "Build a complete, working, mobile-first website from the requirements below. Do not merely describe a design or return another plan. Implement the pages, components, interactions, and states.",
+    "## Original brief (source of truth)\n" + current_prompt,
+    "## Required improvements (implement all)\n" + changes,
+    "## Non-negotiable constraints\n" + protectedDetails,
+    "## Information architecture",
+    "Create the exact pages and sections requested in the brief. Define the navigation and page hierarchy. Make the main user journey clear from the homepage to the primary conversion action. Do not add unrelated features.",
+    "## Visual design system",
+    "Create a professional, coherent visual identity suited to the product. Define colors, typography, spacing, layout grid, container widths, borders, radii, shadows, iconography, and reusable component variants. Preserve any supplied brand assets, colors, and theme. Avoid generic template styling.",
+    "## Required UI and functionality",
+    "Implement every requested page and feature explicitly. Where relevant, build reusable event/content cards with clear hierarchy; functional search and filters with visible active/reset states; detail pages; and forms with required-field validation, helpful inline errors, loading, success, and failure states. Every visible button, link, filter, and menu must work.",
+    "## User journeys and data behavior",
+    "Map the main user journey step by step. Define what happens after each primary action, how data is collected and displayed, and what the user sees when there is no data, an error, or a successful submission. Never fake a completed submission, payment, account, or integration.",
+    "## Responsive behavior",
+    "Design mobile-first and then adapt for tablet and desktop. Specify navigation collapse, responsive card grids, filter behavior on small screens, form layout, readable type, touch-friendly controls, and prevention of horizontal overflow.",
+    "## Content and trust",
+    "Write concise, product-specific copy in the language required by the brief. Use only supplied facts. Do not invent testimonials, statistics, partner logos, prices, certifications, or claims. Mark missing real content as a placeholder.",
+    "## SEO and accessibility",
+    "Add unique page titles and meta descriptions, semantic heading order, descriptive URLs, Open Graph metadata, and meaningful image alt text. Use semantic landmarks, keyboard navigation, visible focus, sufficient contrast, labeled fields, accessible validation messages, and reduced-motion support.",
+    "## Integrations, security, and performance",
+    "Implement only integrations requested or necessary for the specified flows. List required credentials and environment variables; never expose secrets in client code. Optimize images, lazy-load non-critical media, minimize unnecessary dependencies, and provide stable loading and error states.",
+    "## Acceptance criteria",
+    "- Every requested page and improvement is implemented. - Original and protected requirements are preserved. - Navigation and all visible controls work. - Search and filters return and clear meaningful results when requested. - Forms validate and display loading, success, and error states. - Mobile, tablet, and desktop layouts are usable. - SEO and accessibility basics are present. - No fabricated claims or fake integrations remain.",
     "## Delivery",
-    "Build the finished experience, summarize decisions and assumptions, and list remaining dependencies. This prompt is ready to paste into Lovable."
+    "Implement the complete website in Lovable. Before finishing, verify each acceptance criterion. Summarize what was built, assumptions made, and any remaining dependencies. Do not stop after producing a static mockup."
   ].join("\n\n");
   return { content: [{ type: "text", text: improved }] };
 });
