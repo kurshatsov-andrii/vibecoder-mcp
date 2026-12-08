@@ -148,8 +148,13 @@ server.registerTool("improve_lovable_prompt", {
   const has = (pattern: RegExp) => pattern.test(source);
   const isEvents = has(/event|race|run club|running club|running|біг|забіг|поді|старт/i);
   const wantsSearch = has(/search|пошук/i);
+  const wantsCitySearch = has(/search\\s+(?:for\\s+)?(?:events?\\s+)?by\\s+city|пошук\\s+(?:подій\\s+)?за\\s+містом/i);
+  const wantsTitleSearch = has(/search\\s+(?:for\\s+)?(?:events?\\s+)?by\\s+(?:name|title)|пошук\\s+(?:подій\\s+)?за\\s+назвою/i);
+  const wantsVenueSearch = has(/search\\s+(?:for\\s+)?(?:events?\\s+)?by\\s+(?:venue|location)|пошук\\s+(?:подій\\s+)?за\\s+локацією/i);
   const wantsFilters = has(/filter|фільтр/i);
-  const wantsRegistration = has(/registration|register|sign.?up|реєстрац|запис/i);
+  const wantsEventCards = has(/event cards?|картки? подій/i);
+  const wantsEventDetails = has(/event details? page|event detail page|сторінк[аи] детал(?:ей|і) поді[їі]/i);
+  const wantsRegistration = has(/online registration|registration form|register for (?:an? )?event|sign up for (?:an? )?event|реєстраці[яю] онлайн|форма реєстрації|зареєструватися на/i);
   const wantsPayments = has(/payment|pay|checkout|платіж|оплат|wayforpay|liqpay/i);
   const wantsMap = has(/interactive map|map of events|карта|мап[аі]/i);
   const wantsStrava = has(/strava/i);
@@ -166,10 +171,14 @@ server.registerTool("improve_lovable_prompt", {
   const protectedDetails = preserve || "Preserve every stated business requirement, brand fact, content item, and functional constraint.";
   const specs: string[] = [];
   if (isEvents) {
-    specs.push("EVENT PLATFORM CORE AND DATA MODEL: Define relational entities and foreign keys for users, events, event locations, event distances/categories, registrations, and uploaded media. Specify stable IDs, required fields, ownership, timestamps, indexes for common filters, and status enums. Only the event catalog, event detail, map, and registration features explicitly included in the requirements must read the same canonical event records. Do not invent production data; mark seed records as demo data.");
-    specs.push("EVENT CARDS AND DETAILS: Each card displays event title, date/time, city/location, distances or formats, image when available, registration availability, and a clear detail action. The detail page shows the full event description, organizer-provided location, schedule, available categories/distances, registration conditions, and CTA. Only display facts present in event data. Sold-out, closed, completed, and postponed statuses must be data-driven and text-labeled, not color-only.");
+    specs.push("EVENT DATA: Define only the event fields and relationships needed by the explicitly requested event features. Use stable IDs and verified supplied data. Do not add participant accounts, registrations, media management, or other entities unless a requested feature requires them.");
   }
-  if (wantsSearch) specs.push("SEARCH: Search event title, city, venue, and description fields that exist. Define whether search is immediate or submitted, debounce if appropriate, preserve the query in the URL when useful, support clearing, show result counts, and show an accessible no-results state.");
+  if (wantsEventCards) specs.push("EVENT CARDS: Preserve every card field explicitly listed in the original prompt. Add no extra fields unless they are necessary for a requested interaction. Ensure card content is sourced from event data and that missing values are handled without fabrication.");
+  if (wantsEventDetails) specs.push("EVENT DETAILS PAGE: Implement the requested event detail page using only supplied event facts and fields. Do not add registration or other workflows unless explicitly requested.");
+  if (wantsSearch) {
+    const searchFields = [wantsCitySearch ? "city" : null, wantsTitleSearch ? "event name/title" : null, wantsVenueSearch ? "venue/location" : null].filter(Boolean);
+    specs.push("SEARCH: Search only the explicitly requested fields" + (searchFields.length ? ": " + searchFields.join(", ") : ". Infer the narrowest search scope from the user's wording") + ". Define immediate or submitted behavior, clearing, result count, and accessible no-results state. Do not search additional fields that were not requested.");
+  }
   if (wantsFilters) specs.push("FILTERS: Specify only supported filters. For an event platform, implement city/location, date range, distance/category, event type, and registration availability only where corresponding data exists. Filters combine with AND semantics unless the product explicitly requires otherwise. Show active filter chips, result count, reset-all, and a mobile-friendly filter panel. Keep filters and URL state consistent if deep linking is supported.");
   if (wantsMap) specs.push("INTERACTIVE EVENT MAP: Display event locations using verified latitude/longitude or geocoded addresses from stored event data. Provide map markers and a synchronized event list; selecting a marker opens a compact event preview, and selecting the preview opens the matching event detail page. Define loading, location-missing, map-provider failure, and empty states. Cluster markers at low zoom if supported by the chosen map provider. Name the required map provider and environment variables as dependencies; do not invent API keys or claim the map works without configuration.");
   if (wantsRegistration) specs.push("REGISTRATION: Start registration from the selected event detail and retain that event ID throughout the flow. Specify participant fields from the actual brief; define required/optional status, email and other field validation, event category/distance selection where applicable, consent capture only where legally/product-required, duplicate-registration handling, capacity checks, and clear processing/success/failure states. Create a registration record only after a real backend confirms it. If no backend exists, label the flow as a demo and specify the endpoint and persistence still required.");
