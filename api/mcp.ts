@@ -148,9 +148,9 @@ server.registerTool("improve_lovable_prompt", {
   const has = (pattern: RegExp) => pattern.test(source);
   const isEvents = has(/event|race|run club|running club|running|біг|забіг|поді|старт/i);
   const wantsSearch = has(/search|пошук/i);
-  const wantsCitySearch = has(/(?:event\\s+)?search\\s+by\\s+city|search\\s+events?\\s+by\\s+city|пошук\\s+(?:подій\\s+)?за\\s+містом/i);
-  const wantsTitleSearch = has(/search\\s+(?:events?\\s+)?by\\s+(?:name|title)|пошук\\s+(?:подій\\s+)?за\\s+назвою/i);
-  const wantsVenueSearch = has(/search\\s+(?:events?\\s+)?by\\s+(?:venue|location)|пошук\\s+(?:подій\\s+)?за\\s+локацією/i);
+  const wantsCitySearch = has(/(?:event\s+)?search\s+by\s+city|search\s+events?\s+by\s+city|пошук\s+(?:подій\s+)?за\s+містом/i);
+  const wantsTitleSearch = has(/search\s+(?:events?\s+)?by\s+(?:name|title)|пошук\s+(?:подій\s+)?за\s+назвою/i);
+  const wantsVenueSearch = has(/search\s+(?:events?\s+)?by\s+(?:venue|location)|пошук\s+(?:подій\s+)?за\s+локацією/i);
   const wantsFilters = has(/filter|фільтр/i);
   const wantsEventCards = has(/event cards?|картки? подій/i);
   const wantsEventDetails = has(/event details? page|event detail page|сторінк[аи] детал(?:ей|і) поді[їі]/i);
