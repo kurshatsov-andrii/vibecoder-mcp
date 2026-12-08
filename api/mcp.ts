@@ -63,19 +63,19 @@ server.registerTool("generate_lovable_prompt", {
   annotations
 }, async ({ brief, output_language, detail_level }) => {
   const get = (key: string, fallback: string) => {
-    const line = brief.split("\n").find(x => new RegExp("^\\s*-?\\s*" + key + "\\s*:", "i").test(x));
+    const line = brief.split("\n").find(x => new RegExp("^\s*-?\s*" + key + "\s*:", "i").test(x));
     return line ? line.slice(line.indexOf(":") + 1).trim() : fallback;
   };
   const capture = (pattern: RegExp, fallback: string) => brief.match(pattern)?.[1]?.trim() || fallback;
-  const name = get("project name", capture(/called\\s+([^.;,]+)/i, "the requested website"));
+  const name = get("project name", capture(/called\s+([^.;,]+)/i, "the requested website"));
   const type = get("project type", capture(/(sports event platform|e-commerce platform|online store|landing page|business website|portfolio|SaaS platform|website)/i, "website"));
   const goal = get("primary goal", capture(/(helps? [^.]+|allows? [^.]+|enables? [^.]+)/i, "Help visitors understand the offer and complete the main action"));
-  const audience = get("audience", capture(/target audience\\s*:\\s*([^.;]+)/i, "the audience described in the brief"));
-  const style = get("visual style", capture(/visual style\\s*:\\s*([^.;]+)/i, "modern, clear, and distinctive"));
-  const theme = get("theme", capture(/\\b(light|dark) theme\\b/i, "a coherent theme appropriate to the brand"));
-  const colors = get("brand colors", capture(/brand colors?\\s*:\\s*([^.;]+)/i, "derive a restrained palette from the supplied brand identity"));
-  const pages = get("pages and sections", capture(/pages?\\s*:\\s*([^\\n]+?)(?:\\.\\s*Primary CTA|$)/i, "Create the pages and sections required by the brief"));
-  const action = get("primary action", capture(/primary CTA\\s*:\\s*([^.;]+)/i, "Complete the main conversion action"));
+  const audience = get("audience", capture(/target audience\s*:\s*([^.;]+)/i, "the audience described in the brief"));
+  const style = get("visual style", capture(/visual style\s*:\s*([^.;]+)/i, "modern, clear, and distinctive"));
+  const theme = get("theme", capture(/\b(light|dark) theme\b/i, "a coherent theme appropriate to the brand"));
+  const colors = get("brand colors", capture(/brand colors?\s*:\s*([^.;]+)/i, "derive a restrained palette from the supplied brand identity"));
+  const pages = get("pages and sections", capture(/pages?\s*:\s*([^\n]+?)(?:\.\s*Primary CTA|$)/i, "Create the pages and sections required by the brief"));
+  const action = get("primary action", capture(/primary CTA\s*:\s*([^.;]+)/i, "Complete the main conversion action"));
   const prompt = [
     "# Build " + name + " in Lovable",
     "Act as a senior product designer, UX architect, and full-stack engineer. Build a complete, responsive " + type + ", not a static mockup.",
