@@ -130,84 +130,72 @@ server.registerTool("audit_website_requirements", {
 });
 server.registerTool("improve_lovable_prompt", {
   title: "Improve Lovable Prompt",
-  description: "Turn an existing website prompt and requested changes into a feature-specific, implementation-ready Lovable specification with explicit UI, data, interaction, and acceptance requirements.",
+  description: "Turn an existing website prompt and requested changes into a feature-specific, implementation-ready Lovable specification with explicit UI, data, interaction, integration, and acceptance requirements.",
   inputSchema: { current_prompt: z.string(), desired_change: z.string().optional(), preserve: z.string().optional() },
   annotations
 }, async ({ current_prompt, desired_change, preserve }) => {
   const source = current_prompt + "\n" + (desired_change || "");
   const has = (pattern: RegExp) => pattern.test(source);
   const isEvents = has(/event|race|run club|running club|running|біг|забіг|поді|старт/i);
-  const wantsCards = has(/card|cards|картк/i) || isEvents;
   const wantsSearch = has(/search|пошук/i);
   const wantsFilters = has(/filter|фільтр/i);
   const wantsRegistration = has(/registration|register|sign.?up|реєстрац|запис/i);
-  const wantsForm = wantsRegistration || has(/form|форма/i);
+  const wantsPayments = has(/payment|pay|checkout|платіж|оплат|wayforpay|liqpay/i);
+  const wantsMap = has(/interactive map|map of events|карта|мап[аі]/i);
+  const wantsStrava = has(/strava/i);
+  const wantsCertificates = has(/certificate|сертифікат|диплом/i);
+  const wantsFavorites = has(/favorite|favourite|saved event|bookmark|обран|збережен/i);
+  const wantsLikes = has(/like|вподобан/i);
+  const wantsCompare = has(/compar|compare|порівня/i);
+  const wantsReminders = has(/reminder|notification|нагадув|сповіщ/i);
+  const wantsProfiles = has(/profile|account|кабінет|профіл|акаунт/i);
   const wantsSEO = has(/seo|search engine|пошуков/i);
   const wantsAccessibility = has(/accessibility|accessible|доступн|wcag/i);
   const wantsMobile = has(/mobile|mobile.?first|responsive|адаптив|мобіл/i);
   const changes = desired_change || "Improve clarity, completeness, UX, and implementation precision without expanding product scope.";
   const protectedDetails = preserve || "Preserve every stated business requirement, brand fact, content item, and functional constraint.";
-  const featureSpecs: string[] = [];
-  if (isEvents && wantsCards) featureSpecs.push(
-    "EVENT LIST AND EVENT CARD SPECIFICATION: Each event card must show the event name, date and start time when provided, venue/city, distance or race format when provided, current registration status, and a clear event-detail action. Use consistent date formatting. Visually distinguish open, sold-out, completed, and postponed states only when the underlying data supports them. Clicking a card opens its matching event detail page, not a generic page."
-  );
-  if (wantsSearch) featureSpecs.push(
-    "SEARCH SPECIFICATION: Provide a visible search field with a clear label and placeholder. Search the relevant displayed records by their meaningful text fields (such as event name, location, or description, where those fields exist). Update results as the user types or submits, show a useful no-results state, and provide a clear-search control. Do not make a decorative, non-functional search box."
-  );
-  if (wantsFilters) featureSpecs.push(
-    "FILTER SPECIFICATION: Derive filters from fields that actually exist in the brief or data model. For events, suitable filters may include date/time period, city or location, distance, event type, and registration availability, but implement only those supported by the product requirements. Filters must combine predictably, update the visible result count, show active selections, offer a reset-all action, and have usable mobile controls."
-  );
-  if (wantsRegistration && isEvents) featureSpecs.push(
-    "EVENT REGISTRATION FLOW: From an event detail page, the user selects the registration action and sees a form tied to that specific event. Collect only necessary participant details; use name and email as the minimum only if no more specific fields are supplied. If distance/category selection is relevant, make it explicit. Validate required fields and email format, prevent duplicate submissions while processing, preserve entered values after recoverable errors, and show a confirmation state identifying the selected event. Do not claim a registration is stored or confirmed unless a real backend/API is connected. If no backend is specified, implement a clearly labeled demo flow and state what backend endpoint is required for production."
-  );
-  else if (wantsForm) featureSpecs.push(
-    "FORM SPECIFICATION: List every field implied by the brief, mark required versus optional, define input type and validation rule for each, provide inline error text, disable or guard duplicate submission while processing, and show explicit success and failure states. Preserve entered values after recoverable errors. Connect submission to a real configured service; otherwise label the behavior as a demo and identify the missing production integration."
-  );
-  if (isEvents) featureSpecs.push(
-    "EVENT DATA MODEL: Define an Event record with stable id, title, description, start date/time, location, event type/distance where applicable, image, registration status, and detail content. Only require fields supported by the brief. The event list, detail page, search, filters, and registration flow must use the same event record so selected event details remain consistent. Provide realistic sample data only as clearly identified demo content."
-  );
-  if (wantsSEO) featureSpecs.push(
-    "SEO IMPLEMENTATION: Give each public page a unique title and meta description. Use descriptive, stable URLs for event detail pages, one clear H1 per page, logical H2/H3 hierarchy, canonical URLs where applicable, Open Graph metadata, descriptive internal links, and meaningful alt text. Do not generate fake structured data or index private/account/confirmation pages."
-  );
-  if (wantsAccessibility) featureSpecs.push(
-    "ACCESSIBILITY IMPLEMENTATION: All functionality must work by keyboard. Use semantic buttons and links, associated labels, visible focus indicators, sufficient text/control contrast, announced validation and status messages, logical focus order, and reduced-motion preferences. Do not use color as the only status indicator."
-  );
-  if (wantsMobile) featureSpecs.push(
-    "MOBILE-FIRST ACCEPTANCE: At narrow viewport widths, navigation must collapse into an accessible menu; cards must become a readable single-column layout; filters must remain discoverable without covering content; forms must use full-width controls; tap targets must be comfortably sized; and no page may have horizontal overflow. Verify tablet and desktop layouts as well."
-  );
+  const specs: string[] = [];
+  if (isEvents) {
+    specs.push("EVENT PLATFORM CORE AND DATA MODEL: Define relational entities and foreign keys for users, events, event locations, event distances/categories, registrations, and uploaded media. Specify stable IDs, required fields, ownership, timestamps, indexes for common filters, and status enums. The event catalog, event detail, map, saved list, comparison, and registration must read the same canonical event records. Do not invent production data; mark seed records as demo data.");
+    specs.push("EVENT CARDS AND DETAILS: Each card displays event title, date/time, city/location, distances or formats, image when available, registration availability, and a clear detail action. The detail page shows the full event description, organizer-provided location, schedule, available categories/distances, registration conditions, and CTA. Only display facts present in event data. Sold-out, closed, completed, and postponed statuses must be data-driven and text-labeled, not color-only.");
+  }
+  if (wantsSearch) specs.push("SEARCH: Search event title, city, venue, and description fields that exist. Define whether search is immediate or submitted, debounce if appropriate, preserve the query in the URL when useful, support clearing, show result counts, and show an accessible no-results state.");
+  if (wantsFilters) specs.push("FILTERS: Specify only supported filters. For an event platform, implement city/location, date range, distance/category, event type, and registration availability only where corresponding data exists. Filters combine with AND semantics unless the product explicitly requires otherwise. Show active filter chips, result count, reset-all, and a mobile-friendly filter panel. Keep filters and URL state consistent if deep linking is supported.");
+  if (wantsMap) specs.push("INTERACTIVE EVENT MAP: Display event locations using verified latitude/longitude or geocoded addresses from stored event data. Provide map markers and a synchronized event list; selecting a marker opens a compact event preview, and selecting the preview opens the matching event detail page. Define loading, location-missing, map-provider failure, and empty states. Cluster markers at low zoom if supported by the chosen map provider. Name the required map provider and environment variables as dependencies; do not invent API keys or claim the map works without configuration.");
+  if (wantsRegistration) specs.push("REGISTRATION: Start registration from the selected event detail and retain that event ID throughout the flow. Specify participant fields from the actual brief; define required/optional status, email and other field validation, event category/distance selection where applicable, consent capture only where legally/product-required, duplicate-registration handling, capacity checks, and clear processing/success/failure states. Create a registration record only after a real backend confirms it. If no backend exists, label the flow as a demo and specify the endpoint and persistence still required.");
+  if (wantsPayments) specs.push("PAYMENTS — WAYFORPAY / LIQPAY: Treat each payment provider as an external integration, not a frontend simulation. Define a Payment record linked to registration and user, with amount/currency, provider, provider transaction reference, idempotency key, and statuses such as pending, paid, failed, expired, and refunded where supported. The backend creates a payment session using server-side credentials; the browser redirects or opens the provider checkout; a verified server callback/webhook updates payment status; the frontend displays the authoritative status. Validate callback signatures according to each provider's official integration requirements, handle duplicate/out-of-order callbacks idempotently, and never expose merchant secrets in client code. List credentials, callback URLs, sandbox/live mode, and provider documentation as external setup dependencies. Do not invent API endpoints or claim integration is complete without credentials and tests.");
+  if (wantsStrava) specs.push("STRAVA INTEGRATION: Implement an explicit connect/disconnect flow using Strava's supported OAuth authorization and token exchange on the backend. Store tokens securely server-side, request only necessary scopes, show connection state, handle denied consent, expired/revoked tokens, rate limits, and sync errors. Define which user activity fields are imported and how they relate to the user's account. Do not assume access to private activities or unsupported API capabilities. Treat Strava developer credentials, approved scopes, and current API limits as external dependencies.");
+  if (wantsCertificates) specs.push("CERTIFICATES: Define eligibility before issuing a certificate (for example, a completed/verified registration or result only if that rule is supplied). Generate a personalized certificate using trusted participant and event data, with a stable certificate ID and template version. Provide PNG and PDF downloads, accessible download labels, and clear unavailable/error states. Prevent users from retrieving another participant's certificate by guessing an ID; enforce ownership/authorization on the backend. Do not fabricate race results or completion status.");
+  if (wantsFavorites || wantsLikes) specs.push("SAVED EVENTS AND LIKES: Distinguish a private saved-event/bookmark action from a public like/reaction if both are required. Persist the relationship between user and event with uniqueness constraints to prevent duplicates. Define signed-in and signed-out behavior, toggle state, count visibility, optimistic UI rollback on errors, and a dedicated saved-events view only if requested. Do not imply persistence for anonymous users unless a real mechanism is specified.");
+  if (wantsCompare) specs.push("EVENT COMPARISON: Allow selection of no more than three distinct events. Define a comparison tray, add/remove actions, duplicate prevention, clear-all, and a comparison view with aligned comparable fields such as date, city, distance/category, price only if supplied, and registration status. Handle missing values explicitly; do not invent comparison values. On mobile, provide a usable stacked comparison layout.");
+  if (wantsReminders) specs.push("REMINDERS AND NOTIFICATIONS: Define the reminder trigger and delivery channel from the requirements; do not assume email, push, or SMS credentials exist. Store reminder preferences and scheduled event references with user ownership, timezone-aware delivery time, cancellation, and delivery status. Prevent duplicate reminders and provide permission/consent handling where required. Identify the scheduler, messaging provider, templates, and credentials as dependencies. If no delivery integration is configured, show a clearly labeled local/demo reminder state rather than claiming a notification was sent.");
+  if (wantsProfiles) specs.push("USER ACCOUNT AND PROFILE: Specify authentication method only if supplied; define profile fields, account ownership, session behavior, sign-out, and access control. The profile should show only the user's own registrations, payment states, saved events, connected Strava status, and eligible certificates as applicable. Protect private routes and enforce authorization on the backend, not only by hiding UI.");
+  if (wantsSEO) specs.push("SEO: Add unique titles and meta descriptions, one H1 per public page, semantic heading hierarchy, descriptive stable URLs, canonical and Open Graph metadata, meaningful alt text, and structured data only when supported by verified event facts. Keep private account, registration confirmation, and user-specific pages out of indexing.");
+  if (wantsAccessibility) specs.push("ACCESSIBILITY: Ensure keyboard operation, semantic links/buttons, labels, visible focus, adequate contrast, accessible validation and status announcements, logical focus management in dialogs/menus, and reduced-motion support. Do not communicate event/payment states by color alone.");
+  if (wantsMobile) specs.push("MOBILE-FIRST: At narrow widths use accessible collapsed navigation, readable single-column event cards, discoverable filters, full-width form controls, touch-friendly controls, and no horizontal overflow. Adapt the map/list interaction for small screens. Verify tablet and desktop layouts.");
   const improved = [
     "# Lovable implementation specification",
-    "Build and implement the complete website described below. Treat the original prompt as the source of truth. Do not return a plan instead of building the product. Do not omit requested features or replace functional behavior with decorative mockups.",
+    "Implement the complete product in Lovable. Treat the original prompt as the source of truth. Do not return only a plan, wireframe, or static mockup. Build functional pages and interactions where possible, and clearly identify every feature that requires external credentials, provider approval, backend setup, or user-supplied data.",
     "## 1. Original prompt — preserve exactly\n" + current_prompt,
-    "## 2. Requested changes — implement each one\n" + changes,
+    "## 2. Requested changes\n" + changes,
     "## 3. Non-negotiable constraints\n" + protectedDetails,
-    "## 4. Product structure and user journeys",
-    "Identify the actual user types, primary business outcome, and primary user journey from the supplied requirements. Create the requested pages and navigation only. For each page, specify its purpose, key content, primary action, and destination after that action. Connect the homepage, listing pages, detail pages, and forms into one coherent journey where applicable. Do not invent extra pages or product capabilities.",
-    "## 5. Feature-specific implementation requirements",
-    featureSpecs.length ? featureSpecs.join("\n\n") : "Translate every feature named in the original prompt and requested changes into a concrete specification: identify its UI elements, input/output data, user action, resulting state, validation, and empty/error/success behavior. Do not add features that were not requested.",
-    "## 6. Visual system and page composition",
-    "Define a product-appropriate visual direction and explicit design tokens for colors, typography, spacing, content width, grid, borders, radii, shadows, icons, and button variants. Use a consistent header, navigation, footer, page headings, and content hierarchy. Use supplied brand colors/assets if present. Avoid generic template styling and excessive gradients. Explain the visual hierarchy of each requested page.",
-    "## 7. Functional behavior and states",
-    "For every interactive element, specify its trigger and exact result. All links, buttons, menus, tabs, filters, dialogs, and form controls must work. Define loading, empty, disabled, validation, success, and error states wherever relevant. Keep state consistent between related pages. Never simulate a successful payment, account creation, registration, or data save unless a real service performs it.",
-    "## 8. Content rules",
-    "Write clear, specific copy in the language requested by the original prompt. Use only supplied facts for prices, dates, locations, partners, testimonials, statistics, and claims. Mark unknown content as an editable placeholder; do not fabricate proof or business facts.",
-    "## 9. Responsive implementation",
-    "Implement mobile-first layouts, then verify tablet and desktop. Specify breakpoint behavior for navigation, grids, content spacing, images, forms, and filters. Prevent horizontal overflow and preserve readable line lengths and touch-friendly controls.",
-    "## 10. SEO, accessibility, security, and performance",
-    "Implement the requested SEO and accessibility improvements as working page-level requirements, not just general intentions. Use semantic HTML, keyboard access, visible focus, labeled inputs, accessible status/error announcements, optimized images, lazy loading for non-critical media, and no exposed secrets. Use only integrations required by the brief; document credentials and backend dependencies.",
-    "## 11. Acceptance checklist — verify before completion",
-    "- Every page explicitly requested in the original prompt exists and is reachable.",
-    "- Every requested improvement is implemented as a working feature.",
-    "- The main user journey can be completed from its entry point to its intended outcome.",
-    "- Cards display the specified data and open the correct detail content, where cards are requested.",
-    "- Search and filters change the actual displayed results, where requested.",
-    "- Forms validate each field and show processing, success, and failure states.",
-    "- No visible control is decorative or non-functional.",
-    "- Mobile, tablet, and desktop layouts are usable and have no horizontal overflow.",
-    "- SEO and accessibility requirements are implemented on the relevant pages.",
-    "- No fabricated business claims or fake integrations remain.",
-    "## 12. Delivery instructions",
-    "Build the website in Lovable now. After implementation, test the main journey and each requested interaction against the checklist. Report what is implemented, what assumptions were necessary, and which real backend services, credentials, or content are still required. Do not stop at a wireframe, static mockup, or another planning document."
+    "## 4. Product architecture and user journeys",
+    "Identify the user roles and map the journeys for visitors, registered participants, and organizers only where those roles are supported by the brief. List each requested page, its purpose, key data, primary action, access rules, and navigation destination. Define the main path from event discovery to event detail, registration, payment if required, and confirmation. Define the participant path to profile, saved events, comparison, reminders, and certificates where requested. Do not invent unrelated product areas.",
+    "## 5. Feature-by-feature implementation specifications\n" + (specs.length ? specs.join("\n\n") : "For each feature explicitly named in the brief, specify its UI, data inputs/outputs, user actions, backend behavior, validation, permissions, and loading/empty/success/error states. Do not omit any named feature."),
+    "## 6. Database and API design",
+    "Provide a proposed relational schema with entities, fields, types, primary keys, foreign keys, unique constraints, indexes, and ownership rules. Include only entities needed by the requested features. Define API operations by resource, method, request purpose, response shape, authorization, validation, and error cases. Keep payment, OAuth token exchange, webhook verification, certificate authorization, and notification scheduling on the server. If a backend service such as Supabase is selected, explain required tables, row-level security policies, storage buckets, and server/edge functions. Do not invent credentials or claim external services are configured.",
+    "## 7. State consistency and security",
+    "Use a single source of truth for event, registration, and payment status. Define allowed status transitions and ensure the UI reflects server-confirmed state. Enforce user ownership and role-based access on the backend. Validate all inputs server-side, protect secrets, use idempotency for payment and registration operations, and log integration failures without exposing sensitive data.",
+    "## 8. Visual system and content",
+    "Define product-specific colors, typography, spacing, grid, component variants, buttons, forms, cards, navigation, and page hierarchy. Preserve supplied brand identity. Use the requested interface language. Use only verified supplied facts; mark unknown content and demo data clearly. Do not fabricate prices, event details, results, partners, testimonials, or integration success.",
+    "## 9. Responsive behavior, SEO, and accessibility",
+    "Implement mobile-first layouts and verify tablet/desktop. Apply page-specific SEO metadata to public pages. Use semantic HTML, keyboard support, visible focus, labeled controls, accessible status/errors, sufficient contrast, meaningful alt text, and reduced-motion support.",
+    "## 10. External dependencies and implementation status",
+    "Create a dependency checklist for each external service: provider, purpose, required account/approval, credentials/environment variables, callback/webhook URLs, backend endpoint, and test/sandbox requirement. Separate what Lovable can implement now, what can run with clearly labeled demo data, and what cannot operate until credentials or backend services are supplied. Never place secrets in frontend code.",
+    "## 11. Acceptance tests",
+    "Write testable Given/When/Then scenarios for every requested feature. Include successful, empty, invalid-input, unauthorized, network-failure, provider-failure, and duplicate-action cases where relevant. Verify the complete visitor-to-registration journey, event/map synchronization, payment callback state changes, Strava connect/disconnect, certificate access control, saved-event persistence, comparison limit of three, reminder creation/cancellation, and responsive behavior only when those features are requested.",
+    "## 12. Delivery",
+    "Build the working product in Lovable. Before finishing, test each acceptance scenario and report implemented features, demo-only features, assumptions, unresolved dependencies, and required credentials. Do not claim an external integration is operational until it has been configured and tested."
   ].join("\n\n");
   return { content: [{ type: "text", text: improved }] };
 });
