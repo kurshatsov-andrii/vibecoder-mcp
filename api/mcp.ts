@@ -54,101 +54,100 @@ server.registerTool("build_website_brief", {
 
 server.registerTool("generate_lovable_prompt", {
   title: "Generate Lovable Prompt",
-  description: "Generate a detailed, production-oriented English meta prompt for Lovable using all 15 required sections.",
+  description: "Generate a concrete, project-specific, production-ready implementation prompt for Lovable.",
   inputSchema: {
-    brief: z.string().describe("Complete website project brief and user preferences"),
+    brief: z.string(),
     output_language: z.string().default("Ukrainian"),
     detail_level: z.enum(["standard", "advanced", "production-ready"]).default("production-ready")
   },
   annotations
 }, async ({ brief, output_language, detail_level }) => {
-  const prompt = `You are a senior product designer, UX strategist, conversion specialist, and full-stack engineer. Build the following website in Lovable.
-
-PROJECT BRIEF
-${brief}
-
-GLOBAL REQUIREMENTS
-- Build mobile-first, responsive layouts with a premium, contemporary 2026 visual direction.
-- Do not use generic template-like layouts. Establish a distinctive visual identity grounded in the project brief.
-- Use semantic HTML, accessible interactions, clear visual hierarchy, consistent spacing, and reusable components.
-- Prioritize clarity, conversion, performance, maintainability, and responsive behavior.
-- Use realistic content relevant to the project. Do not invent testimonials, statistics, certifications, or claims.
-- Ask concise clarifying questions only when a missing decision blocks implementation; otherwise document sensible assumptions.
-
-${promptSections.map((section, index) => `${index + 1}. ${section.toUpperCase()}\nDefine concrete, implementation-ready decisions for ${section.toLowerCase()} based on the brief. Include component behavior, responsive states, and acceptance criteria where relevant.`).join("\n\n")}
-
-DELIVERY
-- First provide a concise implementation plan and assumptions.
-- Then implement the complete experience, not just a static mockup.
-- Verify key user flows, responsive layouts, form states, navigation, and accessibility.
-- Report what was implemented and any remaining dependencies.
-
-Respond to the user in ${output_language}. The Lovable meta prompt itself must remain in English. Detail level: ${detail_level}.`;
+  const get = (key: string, fallback: string) => {
+    const line = brief.split("\n").find(x => new RegExp("^\\s*-?\\s*" + key + "\\s*:", "i").test(x));
+    return line ? line.slice(line.indexOf(":") + 1).trim() : fallback;
+  };
+  const name = get("project name", "the requested website");
+  const type = get("project type", "website");
+  const goal = get("primary goal", "Help visitors understand the offer and complete the main action");
+  const audience = get("audience", "the audience described in the brief");
+  const style = get("visual style", "modern, clear, and distinctive");
+  const colors = get("brand colors", "derive a restrained palette from the supplied brand identity");
+  const pages = get("pages and sections", "Create the pages and sections required by the brief");
+  const action = get("primary action", "Complete the main conversion action");
+  const prompt = [
+    "# Build " + name + " in Lovable",
+    "Act as a senior product designer, UX architect, and full-stack engineer. Build a complete, responsive " + type + ", not a static mockup.",
+    "## Project overview", "- Goal: " + goal, "- Audience: " + audience, "- Required pages: " + pages, "- Primary CTA: " + action, "- Interface language: " + output_language,
+    "## 1. Product structure and user journeys", "Create a clear page hierarchy based on the required pages. Map the primary journey from entry to the CTA. Include empty, loading, validation, success, and error states.",
+    "## 2. Design system", "Visual direction: " + style + ". Brand colors: " + colors + ". Define accessible color tokens, typography, spacing, grid, radii, borders, shadows, icon style, and reusable component variants.",
+    "## 3. Layout and responsive behavior", "Design mobile-first, then adapt for tablet and desktop. Specify navigation, responsive grids, content widths, image behavior, touch targets, and overflow prevention.",
+    "## 4. Components and interactions", "Build reusable navigation, cards, forms, filters/search where relevant, alerts, dialogs, and footer. Define hover, focus, active, disabled, loading, success, and error states. Every visible control must work.",
+    "## 5. Forms, data, and integrations", "Implement required forms and data flows with validation. Do not fake payments, submissions, authentication, or integrations. Document missing credentials and dependencies.",
+    "## 6. Content and conversion", "Write useful copy for " + audience + ". Make the CTA " + action + " prominent. Never invent testimonials, statistics, certifications, prices, or claims.",
+    "## 7. SEO and sharing", "Add unique titles and meta descriptions, semantic headings, descriptive URLs, Open Graph metadata, image alt text, and structured data only when supported by real content.",
+    "## 8. Accessibility", "Use semantic landmarks, keyboard navigation, visible focus, sufficient contrast, form labels, accessible errors, dialog semantics, and reduced-motion support.",
+    "## 9. Performance and reliability", "Optimize images, lazy-load below-the-fold media, avoid unnecessary dependencies and layout shifts, and provide robust loading and error states.",
+    "## 10. Technical implementation", "Use Lovable supported defaults unless the brief specifies a stack. Keep components reusable, data typed where supported, and secrets out of client code.",
+    "## 11. Motion and polish", "Use restrained transitions that reinforce hierarchy and feedback. Respect prefers-reduced-motion.",
+    "## 12. Acceptance criteria", "- All requested pages exist and are reachable. - The primary journey works. - Mobile, tablet, and desktop layouts work. - Forms validate and show clear states. - Controls and keyboard focus work. - SEO and accessibility basics are present. - No fabricated claims or fake integrations remain.",
+    "## Delivery", "Summarize implementation plan and assumptions in " + output_language + ", build the complete experience, verify the acceptance criteria, and report remaining dependencies.",
+    "Detail level: " + detail_level + ". Preserve the complete original brief: " + brief,
+    "The Lovable implementation prompt itself must be in English."
+  ].join("\n\n");
   return { content: [{ type: "text", text: prompt }] };
 });
-
 server.registerTool("audit_website_requirements", {
   title: "Audit Website Requirements",
-  description: "Audit a website brief or plan for missing requirements across UX, mobile, SEO, accessibility, performance, conversion, content, and integrations.",
-  inputSchema: {
-    brief_or_plan: z.string(),
-    target_audience: z.string().optional(),
-    business_goal: z.string().optional()
-  },
+  description: "Audit the brief together with separately supplied audience and business goal.",
+  inputSchema: { brief_or_plan: z.string(), target_audience: z.string().optional(), business_goal: z.string().optional() },
   annotations
 }, async ({ brief_or_plan, target_audience, business_goal }) => {
-  const checks: Array<[string, RegExp]> = [
-    ["Business goal and conversion event", /goal|ціл|conversion|конверс/i],
-    ["Audience and user needs", /audience|аудитор|користувач|customer/i],
-    ["Mobile-first behavior", /mobile|мобіл|responsive|адаптив/i],
-    ["Page structure and navigation", /page|сторін|navigation|навігац/i],
-    ["SEO metadata and semantics", /seo|meta|schema|semantic/i],
-    ["Accessibility", /accessibility|доступн|wcag/i],
-    ["Performance and loading", /performance|швидк|loading|оптиміз/i],
-    ["Forms and validation states", /form|форма|validation|валідац/i],
-    ["Integrations and data flows", /integration|інтеграц|api|crm/i],
-    ["Content and trust evidence", /content|контент|review|відгук|proof/i]
+  const combined = [brief_or_plan, target_audience ? "Target audience: " + target_audience : "", business_goal ? "Business goal: " + business_goal : ""].filter(Boolean).join("\n");
+  const checks: Array<[string, RegExp, string]> = [
+    ["Business goal and conversion event", /goal|ціл|conversion|конверс|increase|збільш|register|реєстрац/i, "Define one measurable conversion event and how it is tracked."],
+    ["Audience and user needs", /audience|аудитор|користувач|customer|runner|бігун/i, "Describe user segments, needs, and barriers."],
+    ["Mobile-first behavior", /mobile|мобіл|responsive|адаптив/i, "Specify mobile navigation, responsive layouts, and touch targets."],
+    ["Page structure and navigation", /page|сторін|navigation|навігац|homepage|catalog|каталог/i, "List required pages, hierarchy, and routes."],
+    ["SEO metadata and semantics", /seo|meta|schema|semantic|title|description/i, "Define titles, descriptions, heading hierarchy, and sharing metadata."],
+    ["Accessibility", /accessibility|доступн|wcag|keyboard|contrast/i, "Specify keyboard access, focus, labels, contrast, and accessible errors."],
+    ["Performance and loading", /performance|швидк|loading|оптиміз|lazy|cache/i, "Set performance expectations, image optimization, and loading states."],
+    ["Forms and validation states", /form|форма|validation|валідац|registration|реєстрац/i, "Define fields, validation, consent, and success/error states."],
+    ["Integrations and data flows", /integration|інтеграц|api|crm|payment|платіж|supabase/i, "List services, data exchanged, credentials, and failure handling."],
+    ["Content and trust evidence", /content|контент|review|відгук|proof|testimonial|довір|organizer/i, "Identify real content and trust evidence; do not invent claims."]
   ];
-  const covered = checks.filter(([, pattern]) => pattern.test(brief_or_plan)).map(([label]) => label);
-  const gaps = checks.filter(([, pattern]) => !pattern.test(brief_or_plan)).map(([label]) => label);
-  return { content: [{ type: "text", text: `# Website requirements audit
-
-**Context**
-- Audience: ${target_audience || "Not specified"}
-- Business goal: ${business_goal || "Not specified"}
-
-## Covered
-${covered.length ? covered.map(item => `- ${item}`).join("\n") : "- No clearly covered areas detected."}
-
-## Needs clarification or evidence
-${gaps.map(item => `- ${item}`).join("\n")}
-
-## Recommendation
-Prioritize missing items that affect the primary conversion flow. This is a content-based audit, not a live technical scan of a deployed website.` }] };
+  const covered = checks.filter(([, pattern]) => pattern.test(combined)).map(([label]) => label);
+  const gaps = checks.filter(([, pattern]) => !pattern.test(combined));
+  return { content: [{ type: "text", text: "# Website requirements audit\n\n**Context**\n- Audience: " + (target_audience || "Not specified") + "\n- Business goal: " + (business_goal || "Not specified") + "\n\n## Covered\n" + (covered.length ? covered.map(x => "- " + x).join("\n") : "- No clearly covered areas detected.") + "\n\n## Needs clarification or evidence\n" + (gaps.length ? gaps.map(([label, , recommendation]) => "- **" + label + "** — " + recommendation).join("\n") : "- No major coverage gaps detected.") + "\n\n## Recommendation\nPrioritize gaps affecting the primary user journey. This is a text-based audit, not a live technical scan. Mentioning a topic does not prove its implementation quality." }] };
 });
-
 server.registerTool("improve_lovable_prompt", {
   title: "Improve Lovable Prompt",
-  description: "Rewrite an existing Lovable prompt to make it more specific, structured, mobile-first, accessible, and implementation-ready while preserving the user's intent.",
-  inputSchema: {
-    current_prompt: z.string(),
-    desired_change: z.string().optional(),
-    preserve: z.string().optional()
-  },
+  description: "Return a rewritten, implementation-ready Lovable prompt rather than instructions to rewrite it.",
+  inputSchema: { current_prompt: z.string(), desired_change: z.string().optional(), preserve: z.string().optional() },
   annotations
 }, async ({ current_prompt, desired_change, preserve }) => {
-  const improved = `Improve and implement the following Lovable prompt. Preserve the original product intent and all details explicitly listed under PRESERVE.
-
-CURRENT PROMPT:
-${current_prompt}
-
-REQUESTED CHANGE:
-${desired_change || "Improve clarity, completeness, UX, and implementation precision without changing product scope."}
-
-PRESERVE:
-${preserve || "All stated business requirements, brand facts, content, and functional constraints."}
-
-Rewrite as an implementation-ready specification. Include: project overview, information architecture, design system, responsive/mobile-first behavior, components and states, interactions, content rules, SEO, accessibility, performance, integrations, conversion goals, and acceptance criteria. Avoid fabricated business claims and vague instructions. State assumptions explicitly. The resulting Lovable prompt must be in English.`;
+  const improved = [
+    "# Improved Lovable implementation prompt",
+    "Build the product below as a complete, responsive, working experience in Lovable. Treat the original prompt as the product brief.",
+    "## Original requirements\n" + current_prompt,
+    "## Requested improvements\n" + (desired_change || "Improve clarity, completeness, UX, and implementation precision without changing product scope."),
+    "## Details to preserve\n" + (preserve || "All stated business requirements, brand facts, content, and functional constraints."),
+    "## Product definition and information architecture",
+    "Extract the product purpose, target users, pages, and primary action from the original requirements. Create a clear page hierarchy and map the main journey. State assumptions when details are missing.",
+    "## Design system",
+    "Define visual direction, color tokens, typography, spacing, grid, component shapes, buttons, cards, and form styles. Preserve supplied brand guidance.",
+    "## Components and behavior",
+    "Specify reusable navigation, page sections, cards, search and filters where requested, forms, dialogs, notifications, and footer. Define loading, empty, validation, disabled, success, and error states. Every visible control must work.",
+    "## Mobile-first responsive UX",
+    "Design narrow screens first, then tablet and desktop. Specify navigation collapse, grid changes, readable typography, touch targets, and overflow prevention.",
+    "## Content, SEO, and accessibility",
+    "Use specific copy without fabricated claims. Add semantic headings, page titles, meta descriptions, descriptive links, alt text, keyboard support, visible focus, labels, and accessible errors.",
+    "## Data, integrations, and security",
+    "Implement only requested or necessary integrations. Identify credentials and services. Never expose secrets or pretend unavailable integrations work.",
+    "## Performance and acceptance criteria",
+    "Optimize media and loading. Ensure original requirements and protected details remain, requested changes are implemented, the main journey works, layouts are responsive, forms have validation and clear states, and SEO/accessibility basics are covered.",
+    "## Delivery",
+    "Build the finished experience, summarize decisions and assumptions, and list remaining dependencies. This prompt is ready to paste into Lovable."
+  ].join("\n\n");
   return { content: [{ type: "text", text: improved }] };
 });
 
