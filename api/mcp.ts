@@ -54,7 +54,7 @@ server.registerTool("build_website_brief", {
 
 server.registerTool("generate_lovable_prompt", {
   title: "Generate Lovable Prompt",
-  description: "Generate a concrete, project-specific, production-ready implementation prompt for Lovable from structured or free-form briefs.",
+  description: "Generate a detailed, project-specific Lovable implementation prompt from structured or free-form briefs.",
   inputSchema: {
     brief: z.string(),
     output_language: z.string().default("Ukrainian"),
@@ -62,7 +62,28 @@ server.registerTool("generate_lovable_prompt", {
   },
   annotations
 }, async ({ brief, output_language, detail_level }) => {
-  const get = (key: string, fallback: string) => {\n    const line = brief.split("\n").find(x => new RegExp("^\\s*-?\\s*" + key + "\\s*:", "i").test(x));\n    return line ? line.slice(line.indexOf(":") + 1).trim().replace(/[.]+$/, "") : fallback;\n  };\n  const captureAfter = (label: string, fallback: string) => {\n    const escaped = label.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&");\n    const match = brief.match(new RegExp(escaped + "\\s*:\\s*([^\\n]+)", "i"));\n    return match?.[1]?.split(/\\.\\s+/)[0]?.trim().replace(/[.]+$/, "") || fallback;\n  };\n  const capture = (pattern: RegExp, fallback: string) => brief.match(pattern)?.[1]?.trim().replace(/[.]+$/, "") || fallback;\n  const name = get("project name", capture(/called\\s+([^.;,]+)/i, "the requested website"));\n  const type = get("project type", capture(/\\b(sports event platform|e-commerce platform|online store|landing page|business website|portfolio|SaaS platform)\\b/i, "website"));\n  const goal = get("primary goal", capture(/(helps? [^.]+|allows? [^.]+|enables? [^.]+)/i, "Help visitors understand the offer and complete the main action"));\n  const audience = get("audience", captureAfter("Target audience", "the audience described in the brief"));\n  const style = get("visual style", captureAfter("Visual style", "modern, clear, and distinctive"));\n  const theme = get("theme", capture(/\\b(light|dark)\\s+theme\\b/i, "a coherent theme appropriate to the brand"));\n  const colors = get("brand colors", captureAfter("Brand colors", "derive a restrained palette from the supplied brand identity"));\n  const pages = get("pages and sections", captureAfter("Pages", "Create the pages and sections required by the brief"));\n  const action = get("primary action", captureAfter("Primary CTA", "Complete the main conversion action"));\n  const prompt = [
+  const get = (key: string, fallback: string) => {
+    const line = brief.split("\n").find(x => new RegExp("^\\s*-?\\s*" + key + "\\s*:", "i").test(x));
+    return line ? line.slice(line.indexOf(":") + 1).trim().replace(/[.]+$/, "") : fallback;
+  };
+  const captureAfter = (label: string, fallback: string) => {
+    const match = brief.match(new RegExp(label + "\\s*:\\s*([^\\n]+)", "i"));
+    return match && match[1] ? match[1].split(/\\.\\s+/)[0].trim().replace(/[.]+$/, "") : fallback;
+  };
+  const capture = (pattern: RegExp, fallback: string) => {
+    const match = brief.match(pattern);
+    return match && match[1] ? match[1].trim().replace(/[.]+$/, "") : fallback;
+  };
+  const name = get("project name", capture(/called\\s+([^.;,]+)/i, "the requested website"));
+  const type = get("project type", capture(/\\b(sports event platform|e-commerce platform|online store|landing page|business website|portfolio|SaaS platform)\\b/i, "website"));
+  const goal = get("primary goal", capture(/(helps? [^.]+|allows? [^.]+|enables? [^.]+)/i, "Help visitors understand the offer and complete the main action"));
+  const audience = get("audience", captureAfter("Target audience", "the audience described in the brief"));
+  const style = get("visual style", captureAfter("Visual style", "modern, clear, and distinctive"));
+  const theme = get("theme", capture(/\\b(light|dark)\\s+theme\\b/i, "a coherent theme appropriate to the brand"));
+  const colors = get("brand colors", captureAfter("Brand colors", "derive a restrained palette from the supplied brand identity"));
+  const pages = get("pages and sections", captureAfter("Pages", "Create the pages and sections required by the brief"));
+  const action = get("primary action", captureAfter("Primary CTA", "Complete the main conversion action"));
+  const prompt = [
     "# Build " + name + " in Lovable",
     "Act as a senior product designer, UX architect, and full-stack engineer. Build a complete, responsive " + type + ", not a static mockup.",
     "## Project overview", "- Goal: " + goal, "- Audience: " + audience, "- Required pages: " + pages, "- Primary CTA: " + action, "- Interface language: " + output_language,
