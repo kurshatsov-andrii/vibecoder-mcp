@@ -1,23 +1,44 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "vibecoder",
-  "version": "1.0.0",
-  "description": "VibeCoder — AI Website Creator for Lovable",
-  "interface": {
-    "displayName": "VibeCoder",
-    "shortDescription": "AI Website Creator for Lovable",
-    "longDescription": "Створюй професійні сайти через Lovable разом із VibeCoder. Асистент допомагає зібрати вимоги, продумати структуру, UI/UX, mobile-first дизайн, SEO, інтеграції та конверсії, перевірити технічне завдання й підготувати детальний англомовний Meta Prompt для Lovable.",
-    "developerName": "Andrii Kurshatsov",
-    "category": "Productivity",
-    "capabilities": [
-      "Interactive"
-    ],
-    "defaultPrompt": [
-      "Допоможи створити сайт для мого бізнесу в Lovable.",
-      "Підготуй професійний Meta Prompt для Lovable.",
-      "Перевір моє технічне завдання для сайту."
-    ]
+  "version": "1.0.1",
+  "description": "AI website planning and prompt generation assistant for Lovable.",
+  "author": {
+    "name": "Andrii Kurshatsov",
+    "email": "andreswebit@ukr.net",
+    "url": "https://course-aiwebsite.lovable.app/"
   },
-  "author": "Andrii Kurshatsov",
-  "license": "UNLICENSED"
+  "homepage": "https://course-aiwebsite.lovable.app/",
+  "repository": "https://github.com/kurshatsov-andrii/vibecoder-mcp",
+  "license": "UNLICENSED",
+  "keywords": [
+    "Lovable",
+    "website builder",
+    "AI",
+    "vibe coding",
+    "web development",
+    "prompt engineering"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "VibeCoder",
+        "shortDescription": "AI Website Creator for Lovable",
+        "longDescription": "VibeCoder helps you turn a website idea into a clear, implementation-ready brief and a detailed prompt for Lovable. It structures project requirements, plans pages and user journeys, reviews missing requirements, and improves existing Lovable prompts with practical guidance for UI/UX, responsive design, SEO, accessibility, data models, integrations, and quality criteria. VibeCoder prepares instructions for Lovable; it does not directly create or modify a Lovable project.",
+        "developerName": "Andrii Kurshatsov",
+        "category": "Productivity",
+        "capabilities": [
+          "Interactive"
+        ],
+        "websiteURL": "https://course-aiwebsite.lovable.app/",
+        "privacyPolicyURL": "https://course-aiwebsite.lovable.app/privacy",
+        "termsOfServiceURL": "https://course-aiwebsite.lovable.app/public-offer",
+        "defaultPrompt": [
+          "Help me plan a website for my business and prepare a detailed Lovable prompt.",
+          "Review my website requirements and identify what is missing.",
+          "Improve this Lovable prompt while preserving the existing project requirements."
+        ]
+      }
+    }
+  }
 }
