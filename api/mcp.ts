@@ -130,38 +130,84 @@ server.registerTool("audit_website_requirements", {
 });
 server.registerTool("improve_lovable_prompt", {
   title: "Improve Lovable Prompt",
-  description: "Produce a specific, ready-to-paste Lovable prompt that translates the original requirements and requested changes into concrete implementation tasks.",
+  description: "Turn an existing website prompt and requested changes into a feature-specific, implementation-ready Lovable specification with explicit UI, data, interaction, and acceptance requirements.",
   inputSchema: { current_prompt: z.string(), desired_change: z.string().optional(), preserve: z.string().optional() },
   annotations
 }, async ({ current_prompt, desired_change, preserve }) => {
+  const source = current_prompt + "\n" + (desired_change || "");
+  const has = (pattern: RegExp) => pattern.test(source);
+  const isEvents = has(/event|race|run club|running club|running|біг|забіг|поді|старт/i);
+  const wantsCards = has(/card|cards|картк/i) || isEvents;
+  const wantsSearch = has(/search|пошук/i);
+  const wantsFilters = has(/filter|фільтр/i);
+  const wantsRegistration = has(/registration|register|sign.?up|реєстрац|запис/i);
+  const wantsForm = wantsRegistration || has(/form|форма/i);
+  const wantsSEO = has(/seo|search engine|пошуков/i);
+  const wantsAccessibility = has(/accessibility|accessible|доступн|wcag/i);
+  const wantsMobile = has(/mobile|mobile.?first|responsive|адаптив|мобіл/i);
   const changes = desired_change || "Improve clarity, completeness, UX, and implementation precision without expanding product scope.";
   const protectedDetails = preserve || "Preserve every stated business requirement, brand fact, content item, and functional constraint.";
+  const featureSpecs: string[] = [];
+  if (isEvents && wantsCards) featureSpecs.push(
+    "EVENT LIST AND EVENT CARD SPECIFICATION: Each event card must show the event name, date and start time when provided, venue/city, distance or race format when provided, current registration status, and a clear event-detail action. Use consistent date formatting. Visually distinguish open, sold-out, completed, and postponed states only when the underlying data supports them. Clicking a card opens its matching event detail page, not a generic page."
+  );
+  if (wantsSearch) featureSpecs.push(
+    "SEARCH SPECIFICATION: Provide a visible search field with a clear label and placeholder. Search the relevant displayed records by their meaningful text fields (such as event name, location, or description, where those fields exist). Update results as the user types or submits, show a useful no-results state, and provide a clear-search control. Do not make a decorative, non-functional search box."
+  );
+  if (wantsFilters) featureSpecs.push(
+    "FILTER SPECIFICATION: Derive filters from fields that actually exist in the brief or data model. For events, suitable filters may include date/time period, city or location, distance, event type, and registration availability, but implement only those supported by the product requirements. Filters must combine predictably, update the visible result count, show active selections, offer a reset-all action, and have usable mobile controls."
+  );
+  if (wantsRegistration && isEvents) featureSpecs.push(
+    "EVENT REGISTRATION FLOW: From an event detail page, the user selects the registration action and sees a form tied to that specific event. Collect only necessary participant details; use name and email as the minimum only if no more specific fields are supplied. If distance/category selection is relevant, make it explicit. Validate required fields and email format, prevent duplicate submissions while processing, preserve entered values after recoverable errors, and show a confirmation state identifying the selected event. Do not claim a registration is stored or confirmed unless a real backend/API is connected. If no backend is specified, implement a clearly labeled demo flow and state what backend endpoint is required for production."
+  );
+  else if (wantsForm) featureSpecs.push(
+    "FORM SPECIFICATION: List every field implied by the brief, mark required versus optional, define input type and validation rule for each, provide inline error text, disable or guard duplicate submission while processing, and show explicit success and failure states. Preserve entered values after recoverable errors. Connect submission to a real configured service; otherwise label the behavior as a demo and identify the missing production integration."
+  );
+  if (isEvents) featureSpecs.push(
+    "EVENT DATA MODEL: Define an Event record with stable id, title, description, start date/time, location, event type/distance where applicable, image, registration status, and detail content. Only require fields supported by the brief. The event list, detail page, search, filters, and registration flow must use the same event record so selected event details remain consistent. Provide realistic sample data only as clearly identified demo content."
+  );
+  if (wantsSEO) featureSpecs.push(
+    "SEO IMPLEMENTATION: Give each public page a unique title and meta description. Use descriptive, stable URLs for event detail pages, one clear H1 per page, logical H2/H3 hierarchy, canonical URLs where applicable, Open Graph metadata, descriptive internal links, and meaningful alt text. Do not generate fake structured data or index private/account/confirmation pages."
+  );
+  if (wantsAccessibility) featureSpecs.push(
+    "ACCESSIBILITY IMPLEMENTATION: All functionality must work by keyboard. Use semantic buttons and links, associated labels, visible focus indicators, sufficient text/control contrast, announced validation and status messages, logical focus order, and reduced-motion preferences. Do not use color as the only status indicator."
+  );
+  if (wantsMobile) featureSpecs.push(
+    "MOBILE-FIRST ACCEPTANCE: At narrow viewport widths, navigation must collapse into an accessible menu; cards must become a readable single-column layout; filters must remain discoverable without covering content; forms must use full-width controls; tap targets must be comfortably sized; and no page may have horizontal overflow. Verify tablet and desktop layouts as well."
+  );
   const improved = [
-    "# Lovable build specification",
-    "Build a complete, working, mobile-first website from the requirements below. Do not merely describe a design or return another plan. Implement the pages, components, interactions, and states.",
-    "## Original brief (source of truth)\n" + current_prompt,
-    "## Required improvements (implement all)\n" + changes,
-    "## Non-negotiable constraints\n" + protectedDetails,
-    "## Information architecture",
-    "Create the exact pages and sections requested in the brief. Define the navigation and page hierarchy. Make the main user journey clear from the homepage to the primary conversion action. Do not add unrelated features.",
-    "## Visual design system",
-    "Create a professional, coherent visual identity suited to the product. Define colors, typography, spacing, layout grid, container widths, borders, radii, shadows, iconography, and reusable component variants. Preserve any supplied brand assets, colors, and theme. Avoid generic template styling.",
-    "## Required UI and functionality",
-    "Implement every requested page and feature explicitly. Where relevant, build reusable event/content cards with clear hierarchy; functional search and filters with visible active/reset states; detail pages; and forms with required-field validation, helpful inline errors, loading, success, and failure states. Every visible button, link, filter, and menu must work.",
-    "## User journeys and data behavior",
-    "Map the main user journey step by step. Define what happens after each primary action, how data is collected and displayed, and what the user sees when there is no data, an error, or a successful submission. Never fake a completed submission, payment, account, or integration.",
-    "## Responsive behavior",
-    "Design mobile-first and then adapt for tablet and desktop. Specify navigation collapse, responsive card grids, filter behavior on small screens, form layout, readable type, touch-friendly controls, and prevention of horizontal overflow.",
-    "## Content and trust",
-    "Write concise, product-specific copy in the language required by the brief. Use only supplied facts. Do not invent testimonials, statistics, partner logos, prices, certifications, or claims. Mark missing real content as a placeholder.",
-    "## SEO and accessibility",
-    "Add unique page titles and meta descriptions, semantic heading order, descriptive URLs, Open Graph metadata, and meaningful image alt text. Use semantic landmarks, keyboard navigation, visible focus, sufficient contrast, labeled fields, accessible validation messages, and reduced-motion support.",
-    "## Integrations, security, and performance",
-    "Implement only integrations requested or necessary for the specified flows. List required credentials and environment variables; never expose secrets in client code. Optimize images, lazy-load non-critical media, minimize unnecessary dependencies, and provide stable loading and error states.",
-    "## Acceptance criteria",
-    "- Every requested page and improvement is implemented. - Original and protected requirements are preserved. - Navigation and all visible controls work. - Search and filters return and clear meaningful results when requested. - Forms validate and display loading, success, and error states. - Mobile, tablet, and desktop layouts are usable. - SEO and accessibility basics are present. - No fabricated claims or fake integrations remain.",
-    "## Delivery",
-    "Implement the complete website in Lovable. Before finishing, verify each acceptance criterion. Summarize what was built, assumptions made, and any remaining dependencies. Do not stop after producing a static mockup."
+    "# Lovable implementation specification",
+    "Build and implement the complete website described below. Treat the original prompt as the source of truth. Do not return a plan instead of building the product. Do not omit requested features or replace functional behavior with decorative mockups.",
+    "## 1. Original prompt — preserve exactly\n" + current_prompt,
+    "## 2. Requested changes — implement each one\n" + changes,
+    "## 3. Non-negotiable constraints\n" + protectedDetails,
+    "## 4. Product structure and user journeys",
+    "Identify the actual user types, primary business outcome, and primary user journey from the supplied requirements. Create the requested pages and navigation only. For each page, specify its purpose, key content, primary action, and destination after that action. Connect the homepage, listing pages, detail pages, and forms into one coherent journey where applicable. Do not invent extra pages or product capabilities.",
+    "## 5. Feature-specific implementation requirements",
+    featureSpecs.length ? featureSpecs.join("\n\n") : "Translate every feature named in the original prompt and requested changes into a concrete specification: identify its UI elements, input/output data, user action, resulting state, validation, and empty/error/success behavior. Do not add features that were not requested.",
+    "## 6. Visual system and page composition",
+    "Define a product-appropriate visual direction and explicit design tokens for colors, typography, spacing, content width, grid, borders, radii, shadows, icons, and button variants. Use a consistent header, navigation, footer, page headings, and content hierarchy. Use supplied brand colors/assets if present. Avoid generic template styling and excessive gradients. Explain the visual hierarchy of each requested page.",
+    "## 7. Functional behavior and states",
+    "For every interactive element, specify its trigger and exact result. All links, buttons, menus, tabs, filters, dialogs, and form controls must work. Define loading, empty, disabled, validation, success, and error states wherever relevant. Keep state consistent between related pages. Never simulate a successful payment, account creation, registration, or data save unless a real service performs it.",
+    "## 8. Content rules",
+    "Write clear, specific copy in the language requested by the original prompt. Use only supplied facts for prices, dates, locations, partners, testimonials, statistics, and claims. Mark unknown content as an editable placeholder; do not fabricate proof or business facts.",
+    "## 9. Responsive implementation",
+    "Implement mobile-first layouts, then verify tablet and desktop. Specify breakpoint behavior for navigation, grids, content spacing, images, forms, and filters. Prevent horizontal overflow and preserve readable line lengths and touch-friendly controls.",
+    "## 10. SEO, accessibility, security, and performance",
+    "Implement the requested SEO and accessibility improvements as working page-level requirements, not just general intentions. Use semantic HTML, keyboard access, visible focus, labeled inputs, accessible status/error announcements, optimized images, lazy loading for non-critical media, and no exposed secrets. Use only integrations required by the brief; document credentials and backend dependencies.",
+    "## 11. Acceptance checklist — verify before completion",
+    "- Every page explicitly requested in the original prompt exists and is reachable.",
+    "- Every requested improvement is implemented as a working feature.",
+    "- The main user journey can be completed from its entry point to its intended outcome.",
+    "- Cards display the specified data and open the correct detail content, where cards are requested.",
+    "- Search and filters change the actual displayed results, where requested.",
+    "- Forms validate each field and show processing, success, and failure states.",
+    "- No visible control is decorative or non-functional.",
+    "- Mobile, tablet, and desktop layouts are usable and have no horizontal overflow.",
+    "- SEO and accessibility requirements are implemented on the relevant pages.",
+    "- No fabricated business claims or fake integrations remain.",
+    "## 12. Delivery instructions",
+    "Build the website in Lovable now. After implementation, test the main journey and each requested interaction against the checklist. Report what is implemented, what assumptions were necessary, and which real backend services, credentials, or content are still required. Do not stop at a wireframe, static mockup, or another planning document."
   ].join("\n\n");
   return { content: [{ type: "text", text: improved }] };
 });
