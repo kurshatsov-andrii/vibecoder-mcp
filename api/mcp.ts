@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { z } from "zod";
 
+function createServer() {
 const server = new McpServer({
   name: "vibecoder",
   version: "1.0.0",
@@ -151,11 +152,18 @@ Rewrite as an implementation-ready specification. Include: project overview, inf
   return { content: [{ type: "text", text: improved }] };
 });
 
-const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
+return server;
+}
+
 export default async function handler(req: any, res: any) {
+  const server = createServer();
+  const transport = new StreamableHTTPServerTransport({
+    sessionIdGenerator: undefined,
+    enableJsonResponse: true
+  });
   try {
     await server.connect(transport);
-    await transport.handleRequest(req, res);
+    await transport.handleRequest(req, res, req.body);
   } catch (error) {
     console.error("VibeCoder MCP request failed:", error);
     if (!res.headersSent) {
