@@ -76,7 +76,7 @@ server.registerTool("generate_lovable_prompt", {
   };
   const name = get("project name", capture(/called\s+([^.;,]+)/i, "the requested website"));
   const type = get("project type", capture(/\b(sports event platform|e-commerce platform|online store|online shop|ecommerce(?: website| store)?|landing page|business website|portfolio|SaaS platform)\b/i, "website"));
-  const goal = get("primary goal", capture(/(?:primary goal|goal)\s*:\s*([^\n.]+)|((?:sell|selling|purchase|buy|help|helps|allow|allows|enable|enables)\s+[^.\n]+)/i, "Help visitors understand the offer and complete the main action"));
+  const goal = get("primary goal", capture(/(?:primary goal|goal)\\s*:\\s*([^\\n.]+)|((?:the store )?sells?\\s+[^.\\n]+|selling\\s+[^.\\n]+|purchase\\s+[^.\\n]+|buy\\s+[^.\\n]+|helps?\\s+[^.\\n]+|allows?\\s+[^.\\n]+|enables?\\s+[^.\\n]+)/i, "Help visitors understand the offer and complete the main action"));
   const audience = get("audience", captureAfter("Target audience", "the audience described in the brief"));
   const style = get("visual style", captureAfter("Visual style", "modern, clear, and distinctive"));
   const themeRaw = get("theme", capture(/\btheme\s*:\s*(light|dark)\b/i, brief.match(/\b(light|dark)\s+theme\b/i)?.[1] || ""));
