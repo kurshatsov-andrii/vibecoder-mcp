@@ -2,37 +2,36 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "vibecoder",
   "version": "1.0.1",
-  "description": "AI website planning and prompt generation assistant for Lovable.",
+  "description": "AI-powered website planning assistant for structured briefs, requirements audits, and implementation prompts.",
   "author": {
     "name": "Andrii Kurshatsov",
     "email": "andreswebit@ukr.net",
-    "url": "https://course-aiwebsite.lovable.app/"
+    "url": "https://kurshatsov-andrii.github.io/vibecoder-mcp/"
   },
-  "homepage": "https://course-aiwebsite.lovable.app/",
+  "homepage": "https://kurshatsov-andrii.github.io/vibecoder-mcp/",
   "repository": "https://github.com/kurshatsov-andrii/vibecoder-mcp",
   "license": "UNLICENSED",
   "keywords": [
-    "Lovable",
-    "website builder",
     "AI",
-    "vibe coding",
+    "website planning",
     "web development",
-    "prompt engineering"
+    "prompt engineering",
+    "MCP"
   ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "VibeCoder",
-        "shortDescription": "AI Website Creator for Lovable",
-        "longDescription": "VibeCoder helps you turn a website idea into a clear, implementation-ready brief and a detailed prompt for Lovable. It structures project requirements, plans pages and user journeys, reviews missing requirements, and improves existing Lovable prompts with practical guidance for UI/UX, responsive design, SEO, accessibility, data models, integrations, and quality criteria. VibeCoder prepares instructions for Lovable; it does not directly create or modify a Lovable project.",
+        "shortDescription": "AI Website Planning Assistant",
+        "longDescription": "VibeCoder turns website ideas into structured project briefs and detailed implementation prompts. It identifies missing requirements, audits website plans, and improves existing prompts while preserving the user's stated constraints. Use it to plan site structure, clarify user journeys, and prepare practical instructions for AI-powered website development. VibeCoder prepares and analyzes text; it does not directly create, inspect, modify, or publish a live website project.",
         "developerName": "Andrii Kurshatsov",
-        "category": "Productivity",
+        "category": "Developer Tools",
         "capabilities": [
           "Interactive"
         ],
-        "websiteURL": "https://course-aiwebsite.lovable.app/",
-        "privacyPolicyURL": "https://course-aiwebsite.lovable.app/privacy",
-        "termsOfServiceURL": "https://course-aiwebsite.lovable.app/public-offer",
+        "websiteURL": "https://kurshatsov-andrii.github.io/vibecoder-mcp/",
+        "privacyPolicyURL": "https://kurshatsov-andrii.github.io/vibecoder-mcp/privacy.html",
+        "termsOfServiceURL": "https://kurshatsov-andrii.github.io/vibecoder-mcp/terms.html",
         "defaultPrompt": [
           "Help me plan a website for my business and prepare a detailed Lovable prompt.",
           "Review my website requirements and identify what is missing.",
